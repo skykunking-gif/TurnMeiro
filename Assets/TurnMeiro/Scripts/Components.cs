@@ -106,6 +106,7 @@ namespace TurnMeiro
     public static class Palette
     {
         public static Material opaqueBase, transparentBase;
+        static Material emissiveBase;
         static readonly Dictionary<string, Material> cache = new Dictionary<string, Material>();
         static PhysicsMaterial trackPhys, ballPhys;
 
@@ -145,7 +146,11 @@ namespace TurnMeiro
         {
             string key = $"{c}{smooth}{metal}{emission}";
             if (cache.TryGetValue(key, out var m) && m != null) return m;
-            m = opaqueBase ? new Material(opaqueBase) : new Material(LitShader);
+            // 発光する物は _EMISSION 付きのマテリアル（Resources に置いてビルドに必ず含める）から作る。
+            // 実行中に EnableKeyword しただけだと、WebGL ビルドでそのシェーダーバリアントが削られて描画されない。
+            if (emission.HasValue && emissiveBase == null) emissiveBase = Resources.Load<Material>("Materials/Emissive");
+            var src = emission.HasValue && emissiveBase ? emissiveBase : opaqueBase;
+            m = src ? new Material(src) : new Material(LitShader);
             m.SetColor("_BaseColor", c);
             m.SetFloat("_Smoothness", smooth);
             m.SetFloat("_Metallic", metal);

@@ -15,11 +15,15 @@ namespace TurnMeiro
 
         public static Canvas MakeCanvas(Transform parent)
         {
-            font = Font.CreateDynamicFontFromOSFont(new[]
-            {
-                "Yu Gothic UI", "Meiryo UI", "Meiryo", "MS Gothic", "Hiragino Sans", "Hiragino Kaku Gothic ProN",
-                "Noto Sans CJK JP", "Noto Sans JP", "Droid Sans Fallback", "Arial"
-            }, 32);
+            // 同梱フォント（Resources/Fonts）。WebGL では OS のフォントを使えないため必須。
+            // ゲームで使う文字だけに絞ってあるので、新しい漢字を使ったら Tools/make_font_subset.py で作り直す。
+            font = Resources.Load<Font>("Fonts/NotoSansJP-Medium");
+            if (font == null)
+                font = Font.CreateDynamicFontFromOSFont(new[]
+                {
+                    "Yu Gothic UI", "Meiryo UI", "Meiryo", "MS Gothic", "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+                    "Noto Sans CJK JP", "Noto Sans JP", "Droid Sans Fallback", "Arial"
+                }, 32);
 
             var go = new GameObject("Canvas");
             go.transform.SetParent(parent, false);

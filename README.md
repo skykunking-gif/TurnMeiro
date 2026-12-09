@@ -41,6 +41,32 @@
 
 ベストタイムと星は端末に保存されます（PlayerPrefs）。
 
+## unityroom に公開する
+
+1. Unity のメニュー **TurnMeiro → unityroom 用 WebGL ビルド** を実行する
+   （unityroom 向けの設定（Gzip 圧縮、Decompression Fallback オフ）は自動で入る）
+2. `Builds/WebGL/Build/` にできる4つのファイルを、[unityroom](https://unityroom.com/) のゲーム編集ページでアップロードする
+   - `WebGL.loader.js`
+   - `WebGL.data.gz`
+   - `WebGL.framework.js.gz`
+   - `WebGL.wasm.gz`
+3. 画面サイズは 16:9（例：960×540）がおすすめ。UI は画面サイズに合わせて伸び縮みする
+
+コマンドラインからビルドする場合（Unity を閉じた状態で）：
+
+```sh
+Unity.exe -batchmode -quit -projectPath . -buildTarget WebGL -executeMethod TurnMeiro.EditorTools.WebGLBuild.BuildCI
+```
+
+### 日本語フォントについて
+
+ブラウザ版では PC のフォントを使えないため、[Noto Sans JP](https://fonts.google.com/noto/specimen/Noto+Sans+JP)（SIL Open Font License）を同梱しています（`Assets/TurnMeiro/Resources/Fonts/`）。
+サイズを小さくするため、ゲームのスクリプトに出てくる文字とかな・英数字だけに絞ってあります。**新しい漢字を UI に使ったら**、元のフォントをダウンロードして作り直してください（Python と `pip install fonttools` が必要）：
+
+```sh
+python Tools/make_font_subset.py "NotoSansJP[wght].ttf" Assets/TurnMeiro/Scripts Assets/TurnMeiro/Resources/Fonts/NotoSansJP-Medium.ttf
+```
+
 ## しくみ
 
 - **部屋の回転**：実際にはステージは動かさず、カメラと重力をまとめて回しています。重力は常に「画面の下」向きです。こうすると、速く回しても玉が壁をすり抜けません。
@@ -53,6 +79,8 @@ Assets/
   Scenes/TurnMeiro.unity     ゲーム本体のシーン
   TurnMeiro/
     Materials/               ベースのマテリアル（色はコードで複製して変える）
+    Resources/Fonts/         同梱の日本語フォント（WebGL 用）
+    Editor/WebGLBuild.cs     unityroom 向け WebGL ビルド
     Scripts/
       GameManager.cs         進行・UI・ステージ生成
       StageView.cs           部屋の回転（カメラと重力）と入力
@@ -65,6 +93,7 @@ Assets/
       Sfx.cs                 効果音の合成
 Tools/
   validate_levels.py         Unity なしでコースの重なりをチェック
+  make_font_subset.py        日本語フォントを使う文字だけに絞る
 作業ログ.md                   変更の記録
 ```
 
